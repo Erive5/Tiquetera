@@ -1,6 +1,6 @@
 # Dependencias directas realmente usadas por el proyecto
 # (asgiref, sqlparse, tzdata, etc. llegan solos como dependencias de Django)
-Django==4.2.4
+Django==5.2.20
 dj-database-url==2.1.0
 psycopg2-binary>=2.9.8
 whitenoise==6.5.0
