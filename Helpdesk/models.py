@@ -24,7 +24,7 @@ class StatusManager(models.Manager):
 
 class Status(models.Model):
     # E1: categoría funcional. NULL = «sin clasificar» (estados personalizados
-    # históricos; no se asume «abierto»). Ver claude/e1-alcance-estados-con-categoria.md.
+    # históricos; no se asume «abierto»). 
     CATEGORY_OPEN = "open"
     CATEGORY_RESOLVED = "resolved"
     CATEGORY_NOT_APPLICABLE = "not_applicable"
@@ -237,8 +237,7 @@ def create_default_estado(sender, apps=None, **kwargs):
 # demo (Jefe de Mesa 'jefemesa@admin.cl', Agente 'agente@ventas.cl',
 # Cliente 'alambrito@cliente.cl') con la misma contrasena fija
 # ('password123') en TODO entorno, incluida produccion, sin ningun guard
-# por entorno. Hallazgo de seguridad de la Fase 3.1 (ver
-# claude/hallazgos-fase3.1-cliente.md en el proyecto): esas credenciales
+# por entorno. Esas credenciales
 # quedaban ademas en texto plano en el historial de git y publicadas en
 # home.html/README.md.
 #

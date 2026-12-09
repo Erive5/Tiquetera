@@ -54,8 +54,7 @@ def _customer_profile_redirect(request):
     sigue su flujo normal sin ningun cambio de comportamiento.
 
     No se usa para Agente/Jefe de Mesa: ese flujo (agent_signup/
-    agent_complete_profile) tiene su propio bug conocido y documentado por
-    separado (ver claude/rbac-progreso.md, "Riesgos abiertos"), fuera del
+    agent_complete_profile) tiene su propio bug, fuera del
     alcance de este incremento."""
     if user_in_group(request.user, ROLE_CLIENTE) and not Profile.objects.filter(user=request.user).exists():
         return redirect('customer_complete_profile', customer_id=request.user.id)
@@ -370,7 +369,7 @@ def agent_view(request, id):
 @permission_required('Helpdesk.register_agent', raise_exception=True)
 def agent_signup(request):
     # 3.2.4: agent_signup tenia el mismo patron de bugs que customer_signup
-    # antes de 3.2.2 (ver claude/rbac-progreso.md, "Riesgos abiertos"):
+    # :
     #   (a) El GET pasaba la CLASE customer_creation_form (no una instancia)
     #       a la plantilla -> AttributeError al renderizar (label_tag no
     #       existe en un campo de clase sin instanciar). El formulario de

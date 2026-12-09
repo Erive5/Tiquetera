@@ -6,7 +6,7 @@ solo traducen el resultado (403 por permiso, 409 por regla de negocio, error
 de formulario por solución inválida) y las plantillas solo leen
 `acciones_ticket()`.
 
-Reglas (claude/r1b-plan-resolucion-segura.md):
+Reglas :
 - Se resuelve solo un ticket cuyo estado tenga categoría `open`, con una
   solución no vacía ni compuesta solo por espacios.
 - El agente de cierre y la fecha los fija el sistema (quien resuelve, hoy) y

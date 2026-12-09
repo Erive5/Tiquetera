@@ -6,7 +6,6 @@
 - Django Admin: modelos de Helpdesk solo para superusuarios; tickets sin
   creación, sin eliminación y con los campos de cierre de solo lectura.
 
-Ver claude/r1-auditoria-transiciones-y-borrados.md. No modifica tests existentes.
 """
 import io
 

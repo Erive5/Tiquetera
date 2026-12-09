@@ -1,6 +1,4 @@
 """E1 · Estados con categoría: tests de modelo, restricciones, migración, vistas v1, admin y RBAC.
-
-Ver claude/e1-alcance-estados-con-categoria.md. Este archivo no modifica tests.py.
 """
 import io
 

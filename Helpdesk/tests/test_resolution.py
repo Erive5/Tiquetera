@@ -1,6 +1,6 @@
-"""R1b · Resolución segura de tickets: tests.
+"""Resolución segura de tickets: tests.
 
-Ver claude/r1b-plan-resolucion-segura.md. Se distinguen dos casos:
+Se distinguen dos casos:
 - doble envío SECUENCIAL (dos peticiones una tras otra): cubierto en cualquier
   motor por la relectura y revalidación dentro de la transacción;
 - concurrencia REAL (dos transacciones a la vez): solo se prueba en
