@@ -1,0 +1,25 @@
+<section class="access-page{% if not user.is_authenticated %} access-page--public{% endif %}">
+    <header class="access-heading">
+        {% if user.is_authenticated %}<p class="access-kicker">Gestión de usuarios / Registro</p>{% else %}<span class="access-mark"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>{% endif %}
+        <h1>{{ heading }}</h1>
+        <p>{{ description }}</p>
+    </header>
+    <div class="access-card">
+        <div class="access-steps" aria-label="Paso 1 de 2"><span class="access-step-current">1. Crear cuenta</span><span>2. Completar perfil</span></div>
+        <form method="post" class="access-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <h2>Datos de acceso</h2>
+            {% include 'users/_access_field.html' with field=form.username only %}
+            {% include 'users/_access_field.html' with field=form.password1 only %}
+            {% include 'users/_access_field.html' with field=form.password2 only %}
+            <h2 class="access-section">Datos personales</h2>
+            <div class="access-grid">
+                {% include 'users/_access_field.html' with field=form.first_name only %}
+                {% include 'users/_access_field.html' with field=form.last_name only %}
+            </div>
+            <button type="submit" class="access-submit">Continuar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        {% if not user.is_authenticated %}<p class="access-bottom">¿Ya tienes una cuenta? <a href="{% url 'signin' %}">Inicia sesión</a></p>{% endif %}
+    </div>
+</section>

@@ -1,0 +1,22 @@
+<section class="access-page">
+    <header class="access-heading">
+        <p class="access-kicker">Registro / Perfil</p>
+        <h1>Completar perfil</h1>
+        <p>Agrega los datos restantes para finalizar el registro de {{ role_label }}.</p>
+    </header>
+    <div class="access-card">
+        <div class="access-steps" aria-label="Paso 2 de 2"><span><i class="fa-solid fa-check" aria-hidden="true"></i> 1. Crear cuenta</span><span class="access-step-current">2. Completar perfil</span></div>
+        <div class="access-identity">
+            <span class="access-avatar"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
+            <div><strong>{{ user_data.first_name }} {{ user_data.last_name }}</strong><span>{{ user_data.username }}</span><span>{{ role_title }}</span></div>
+        </div>
+        <form method="post" class="access-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <h2>Datos de contacto{% if is_agent %} y asignación{% endif %}</h2>
+            {% include 'users/_access_field.html' with field=form.phone only %}
+            {% if is_agent %}{% include 'users/_access_field.html' with field=form.area only %}{% endif %}
+            <button type="submit" class="access-submit">Finalizar registro <i class="fa-solid fa-check" aria-hidden="true"></i></button>
+        </form>
+    </div>
+</section>

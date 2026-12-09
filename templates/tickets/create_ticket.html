@@ -1,68 +1,68 @@
 {% extends 'base.html' %}
-{% block title %} Crear Ticket {% endblock %}
+{% load static %}
+{% block title %}Nuevo ticket{% endblock %}
 {% block content %}
-<div class="container">
-<div class="title">
-    <h1>Crear Ticket</h1>
-</div>
-{% comment %}
-4.4.1: se retira el {% if error %} generico que existia aqui -- en
-views.py (create_ticket) esa variable se fija SIEMPRE al mismo string
-('Hubo un problema al cargar el formulario'), SIEMPRE junto al form
-invalido real (nunca sola, nunca con otro contenido). Era redundante con
-los errores reales de form/campo que ahora se muestran abajo, y ademas
-no describia el error real. No se toco views.py: solo se dejo de leer
-esa variable en el template.
-{% endcomment %}
-<div class="content_box register-form create-ticket-form">
-    <div class="data_container">
-        <div class="user_info_container">
-            <form action="" method="post">
-                {% csrf_token %}
-                {{ form.non_field_errors }}
-                <div class="form-group">
-                    {{ form.issue.label_tag }}
-                    {{ form.issue }}
-                    {{ form.issue.errors }}
-                </div>
-                <div class="form-group">
-                    {{ form.priority.label_tag }}
-                    {{ form.priority }}
-                    {{ form.priority.errors }}
-                </div>
-                <div class="form-group">
-                    {{ form.type.label_tag }}
-                    {{ form.type }}
-                    {{ form.type.errors }}
-                </div>
-                {% if user_type != "Cliente" %}
-                <div class="form-group">
-                    {{ form.status.label_tag }}
-                    {{ form.status }}
-                    {{ form.status.errors }}
-                </div>
-                <div class="form-group">
-                    {{ form.customer.label_tag }}
-                    {{ form.customer }}
-                    {{ form.customer.errors }}
-                </div>
-                {% endif %}
-                <div class="form-group">
-                    {{ form.observation.label_tag }}
-                    {{ form.observation }}
-                    {{ form.observation.errors }}
-                </div>
-                {% if user_type != "Cliente" %}
-                <div class="form-group">
-                    {{ form.asigned_area.label_tag }}
-                    {{ form.asigned_area }}
-                    {{ form.asigned_area.errors }}
-                </div>
-                {% endif %}
-                <button type="submit" class="save_button"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
-            </form>
+<link rel="stylesheet" href="{% static 'css/ticket_create.css' %}">
+<div class="tc-page">
+  <a class="tc-back" href="{% url 'tickets' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a tickets</a>
+  <header class="tc-header">
+    <h1>Nuevo ticket</h1>
+    <p>{% if user_type == "Cliente" %}Registra una solicitud y haz seguimiento desde tus tickets.{% else %}Registra una nueva solicitud de soporte y completa su clasificación.{% endif %}</p>
+  </header>
+  <form method="post" action="" class="tc-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="tc-errors" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <section class="tc-section" aria-labelledby="tc-request-title">
+      <h2 id="tc-request-title">Información de la solicitud</h2>
+      <div class="tc-field">
+        {{ form.issue.label_tag }}
+        {{ form.issue }}
+        {{ form.issue.errors }}
+      </div>
+      <div class="tc-field">
+        {{ form.observation.label_tag }}
+        {{ form.observation }}
+        {{ form.observation.errors }}
+      </div>
+    </section>
+    <section class="tc-section" aria-labelledby="tc-classification-title">
+      <h2 id="tc-classification-title">{% if user_type == "Cliente" %}Clasificación{% else %}Clasificación y asignación{% endif %}</h2>
+      <div class="tc-grid">
+        <div class="tc-field">
+          {{ form.priority.label_tag }}
+          {{ form.priority }}
+          {{ form.priority.errors }}
         </div>
+        <div class="tc-field">
+          {{ form.type.label_tag }}
+          {{ form.type }}
+          {{ form.type.errors }}
+        </div>
+        {% if user_type != "Cliente" %}
+        <div class="tc-field">
+          {{ form.status.label_tag }}
+          {{ form.status }}
+          {{ form.status.errors }}
+        </div>
+        <div class="tc-field">
+          {{ form.asigned_area.label_tag }}
+          {{ form.asigned_area }}
+          {{ form.asigned_area.errors }}
+        </div>
+        <div class="tc-field tc-full">
+          {{ form.customer.label_tag }}
+          {{ form.customer }}
+          {{ form.customer.errors }}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    <div class="tc-actions">
+      <a class="tc-cancel" href="{% url 'tickets' %}">Cancelar</a>
+      <button type="submit" class="tc-submit"><i class="fa-solid fa-plus" aria-hidden="true"></i> Crear ticket</button>
     </div>
-</div>
+  </form>
 </div>
 {% endblock %}

@@ -1,122 +1,39 @@
 {% extends 'base.html' %}
-{% block title %} Inicio {% endblock %}
+{% load static %}
+{% block title %}Inicio{% endblock %}
 {% block content %}
-<div class="container">
-    <div class="title">
-        <h1>Helpdesk: Propuesta</h1>
+<link rel="stylesheet" href="{% static 'css/access.css' %}">
+<section class="workspace-home">
+    {% if user.is_authenticated %}
+    <header class="home-hero">
+        <p class="access-kicker">Espacio de trabajo / Inicio</p>
+        <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+        <p>Gestiona tus solicitudes y mantén el seguimiento de los tickets desde un solo lugar.</p>
+        <div class="home-actions"><a class="home-primary" href="{% url 'tickets' %}"><i class="fa-solid fa-inbox" aria-hidden="true"></i> Ver tickets</a><a class="home-secondary" href="{% url 'my_profile' %}">Mi perfil</a></div>
+    </header>
+    <h2>Accesos rápidos</h2>
+    <div class="home-grid">
+        <a class="home-card" href="{% url 'tickets' %}"><span class="home-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></span><h3>Tickets</h3><p>Consulta y gestiona las solicitudes disponibles para tu rol.</p><span class="home-card-link">Ir a tickets <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+        {% if perms.Helpdesk.view_profile %}<a class="home-card" href="{% url 'customers' %}"><span class="home-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span><h3>Clientes</h3><p>Consulta los perfiles de clientes dentro de tu ámbito de acceso.</p><span class="home-card-link">Ver clientes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}
+        {% if perms.Helpdesk.view_profile and user_type == "Administrador" %}<a class="home-card" href="{% url 'agents' %}"><span class="home-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></span><h3>Agentes</h3><p>Consulta y administra el equipo de soporte.</p><span class="home-card-link">Ver agentes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}
+        {% if perms.Helpdesk.view_priority or perms.Helpdesk.view_type or perms.Helpdesk.view_status or perms.Helpdesk.view_area %}<article class="home-card"><span class="home-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span><h3>Configuración</h3><p>Administra los atributos de los tickets.</p><div class="home-catalog-links">{% if perms.Helpdesk.view_priority %}<a href="{% url 'priorities' %}">Prioridades</a>{% endif %}{% if perms.Helpdesk.view_type %}<a href="{% url 'types' %}">Tipos</a>{% endif %}{% if perms.Helpdesk.view_status %}<a href="{% url 'statuses' %}">Estados</a>{% endif %}{% if perms.Helpdesk.view_area %}<a href="{% url 'areas' %}">Áreas</a>{% endif %}</div></article>{% endif %}
+        <a class="home-card" href="{% url 'my_profile' %}"><span class="home-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span><h3>Mi perfil</h3><p>Consulta tu información personal y opciones de seguridad.</p><span class="home-card-link">Ver perfil <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
     </div>
-    <div class="content_box">
-        <h2 class="header2"><i class="icons fa-solid fa-lightbulb"></i> Planteamiento</h2>
-        <div class="text_container">
-            <p>Proyecto propuesto en institución académica que desarrolla en respuesta a la necesidad de optimizar el proceso de manejo de incidencias en la mesa de ayuda, se plantea el desarrollo de un software de gestión de tiques. Este sistema busca mejorar la eficiencia y la organización en la atención de solicitudes, reemplazando el uso de planillas Excel por una plataforma más ágil y accesible para todos los usuarios.</p>
-            <p>A continuación, se detallan los requerimientos funcionales del software, organizados por roles de usuario, con el objetivo de ofrecer una solución que satisfaga las necesidades de la consultora en su labor diaria de atención a sus clientes.</p>
-            <p>Cualquier visitante puede crear su propia cuenta Cliente desde la página de registro. Las cuentas de Agente y Jefe de Mesa se asignan de forma administrativa.</p>
-            <br>
-            <h3>Funciones según tipo de usuario: </h3>
-        </div>
-        <div class="content_container">
-            <div class="rol_box">  
-                <div class="box_title">
-                    <h4><i class="icons fa-solid fa-user"></i>Usuario</h4>
-                </div>
-                <div class="info_box">
-                    <p>Hereda sus funciones y atributos al resto de roles (Jefe de mesa, agente y cliente)</p>
-                    <ol>
-                        <li>Visualización detallada de su perfil.</li>
-                        <li>Modificación de contraseña</li>
-                        <li>Modificación de datos de contacto.
-                            <ul>
-                                <li>Teléfono</li>
-                                <li>Correo (nombre de usuario)</li>
-                            </ul>
-                        </li>
-                    </ol>
-                </div>
-            </div>
-            <div class="rol_box">
-                <div class="box_title">
-                    <h4><i class="icons fa-solid fa-face-smile"></i>Cliente</h4>
-                </div>
-                <div class="info_box">
-                    <p>Además se agrega un rol de cliente para que este pueda ver los tickets asociados a su cuenta</p>
-                    <ol>
-                        <li>Registro de usuario</li>
-                        <li>Visualizar listado de tickets filtrando por 
-                            <ul>
-                                <li>Fecha específica.</li>
-                                <li>Estado ticket.</li>
-                                <li>Tipo de tique.</li>
-                            </ul>
-                        </li>
-                        <li>Visualización detallada de ticket.</li>
-                    </ol>
-                </div>
-            </div>
-
-            <div class="rol_box">
-                <div class="box_title">
-                    <h4><i class="icons fa-solid fa-headphones"></i>Agentes</h4>  
-                </div>
-                <div class="info_box">
-                    <ol>
-                        <li>Creación de tiques para atención de clientes.</li>
-                        <li>Asignación de características a los tiques:
-                            <ul>
-                                <li>Nombre del cliente.</li>
-                                <li>RUT del cliente.</li>
-                                <li>Datos de contacto del cliente (teléfono, correo electrónico).</li>
-                                <li>Tipo de tique (felicitación, consulta, reclamo, problema).</li>
-                                <li>Criticidad.</li>
-                                <li>Detalle del servicio.</li>
-                                <li>Detalle del problema.</li>
-                                <li>Área para derivar (si corresponde).</li>
-                            </ul>
-                        </li>
-                        <li>Asignación del tique al agente que comienza la toma del requerimiento.</li>
-                        <li>Asignación de un área específica para resolver el tique, cambiando el estado a "A resolución".</li>
-                        <li>Visualización de los tiques y cambio de estado a "Resuelto" o "No aplicable".</li>
-                        <li>Agregar observaciones y proceder al cierre del tique.</li>
-                        <li>Conservar registro de los usuarios que crearon y cerraron el tique.</li>
-                        <li>Previsualización del tique creado.</li>
-                    </ol>
-                </div>
-            </div>
-            
-            <div class="rol_box">
-                <div class="box_title">
-                   
-                    <h4><i class="icons fa-solid fa-user-tie"></i>Jefe de Mesa</h4>
-                </div>
-                <div class="info_box">
-                    <ol>
-                        <li>Obtener el listado de tiques creados, filtrando por:
-                            <ul>
-                                <li>Fecha específica.</li>
-                                <li>Criticidad.</li>
-                                <li>Tipo de tique.</li>
-                                <li>Área</li>
-                                <li>Ejecutivo que abre el tique.</li>
-                                <li>Ejecutivo que cierra el tique.</li>
-                            </ul>
-                        </li>
-                        <li>Presentación del listado de tiques en una tabla, detallando:
-                            <ul>
-                                <li>Nombre del ejecutivo que generó el tique.</li>
-                                <li>Fecha de creación.</li>
-                                <li>Tipo de tique.</li>
-                                <li>Área de destino.</li>
-                                <li>Criticidad.</li>
-                                <li>Estado.</li>
-                            </ul>
-                        </li>
-                        <li>Crear nuevos ejecutivos o usuarios del sistema.</li>
-                        <li>Crear y editar áreas, tipos de tique y criticidades.</li>
-                        <li>Desactivar el acceso al sistema de usuarios eliminados sin eliminar los tiques asociados.</li>
-                    </ol>
-                </div>
-            </div>
-
-        </div>
+    {% else %}
+    <header class="home-hero home-hero--public">
+        <span class="access-mark"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+        <p class="access-kicker">Mesa de ayuda digital</p>
+        <h1>Gestiona tus solicitudes<br>en un solo lugar.</h1>
+        <p>Tiquetera organiza las incidencias, facilita el seguimiento y conecta a clientes con el equipo de soporte.</p>
+        <div class="home-actions"><a class="home-primary" href="{% url 'signin' %}">Iniciar sesión <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a><a class="home-secondary" href="{% url 'customer_signup' %}">Crear cuenta</a></div>
+    </header>
+    <h2>Una plataforma, tres roles</h2>
+    <div class="home-grid">
+        <article class="home-card"><span class="home-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></span><h3>Clientes</h3><p>Crea solicitudes, consulta su estado y revisa el detalle de tus tickets.</p></article>
+        <article class="home-card"><span class="home-icon"><i class="fa-solid fa-headset" aria-hidden="true"></i></span><h3>Agentes</h3><p>Gestiona incidencias, registra clientes y documenta soluciones dentro de tu ámbito de acceso.</p></article>
+        <article class="home-card"><span class="home-icon"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span><h3>Jefe de Mesa</h3><p>Supervisa tickets, administra agentes y configura los catálogos de soporte.</p></article>
     </div>
-</div>
+    <p class="home-footnote"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Puedes registrarte como cliente. Las cuentas de agente y jefe de mesa se asignan de forma administrativa.</p>
+    {% endif %}
+</section>
 {% endblock %}

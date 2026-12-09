@@ -1,0 +1,21 @@
+<tr>
+  <td class="cat-id">#{{ item.id }}</td>
+  <td>
+    {% if catalog == 'priorities' %}
+      <span class="cat-priority {% if label|lower == 'alta' %}cat-high{% elif label|lower == 'media' %}cat-medium{% else %}cat-neutral{% endif %}"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ label }}</span>
+    {% elif catalog == 'statuses' %}
+      <span class="cat-status {% if label|lower == 'resuelto' %}cat-resolved{% elif label|lower == 'a resolución' %}cat-pending{% else %}cat-neutral{% endif %}"><span aria-hidden="true"></span>{{ label }}</span>
+    {% else %}<span class="cat-name">{{ label }}</span>{% endif %}
+  </td>
+  {% if can_edit or can_delete %}
+  <td class="cat-actions-col">
+    <div class="cat-row-actions">
+      {% if can_edit %}<a class="cat-button cat-secondary" href="{% url edit_route item.id %}" aria-label="Editar {{ singular }} {{ label }}"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Editar</span></a>{% endif %}
+      {% if can_delete %}<form class="cat-delete-form" method="post" action="{% url delete_route item.id %}" data-label="{{ label }}">
+        {% csrf_token %}
+        <button type="submit" class="cat-button cat-danger" aria-label="Eliminar {{ singular }} {{ label }}"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>Eliminar</span></button>
+      </form>{% endif %}
+    </div>
+  </td>
+  {% endif %}
+</tr>

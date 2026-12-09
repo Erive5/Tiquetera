@@ -1,48 +1,42 @@
 {% extends 'base.html' %}
-{% block title %} Editar ticket {% endblock %}
+{% load static %}
+{% block title %}Editar ticket #{{ ticket.id }}{% endblock %}
 {% block content %}
-<div class="container">
-  <div class="content_box as-p-form ticket-edit-form">
-    <div class="ticket_edit_header">
-      <h1>Editar Ticket</h1>
-      <h4 class="ticket_id_label">ID: {{ ticket.id }}</h4>
-      <div class="ticket_edit_badges">
-        {% include "tickets/_status_badge.html" %}
-        <span class="status_badge status_badge--neutral"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority }}</span>
-      </div>
+<link rel="stylesheet" href="{% static 'css/ticket_detail.css' %}">
+<div class="td-page">
+  <a class="td-back" href="{% url 'ticket_view' ticket.id %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al ticket</a>
+  <header class="td-header">
+    <div class="td-heading">
+      <p class="td-eyebrow">Ticket #{{ ticket.id }}</p>
+      <h1>Editar ticket</h1>
+      <p class="td-subtitle">{{ ticket.issue }}</p>
+      <div class="td-badges">{% include 'tickets/_status_badge.html' %}<span class="td-priority"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority }}</span></div>
     </div>
-    {% if error %}
-    <p class="form-error-message">{{ error }}</p>
-    {% endif %}
-    <div class="ticket_edit_layout ticket_edit_layout--edit">
-      <div class="ticket_edit_main">
-        {% if conflicto %}
-        {% comment %}R1b: conflicto de edición concurrente (respuesta 409). Sin formulario.{% endcomment %}
-        <p>Estado actual: {{ ticket.status }}.</p>
-        <p><a href="{% url 'ticket_view' ticket.id %}">Ver el ticket actualizado</a></p>
-        {% else %}
-        <form action="" method="post">
-          {% csrf_token %}
-          {{ create_form.as_p }}
-
-          {% if closed_form %}
-          <h3>Información de Cierre</h3>
-          {% csrf_token %}
-          {{ closed_form.as_p }}
-          {% endif %}
-
-          <button class="save_button" type="submit"><p><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar</p></button>
-        </form>
+  </header>
+  {% if error %}<div class="td-alert" role="alert">{{ error }}</div>{% endif %}
+  <div class="td-layout">
+    <section class="td-panel td-form-panel" aria-labelledby="td-edit-title">
+      <h2 id="td-edit-title">Información del ticket</h2>
+      {% if conflicto %}
+      <p class="td-empty">El ticket cambió durante la edición. Estado actual: {{ ticket.status }}.</p>
+      <a class="td-btn td-secondary" href="{% url 'ticket_view' ticket.id %}">Ver el ticket actualizado</a>
+      {% else %}
+      <p class="td-hint">Actualiza los datos disponibles para este ticket.</p>
+      <form action="" method="post" class="td-form">
+        {% csrf_token %}
+        {{ create_form.as_p }}
+        {% if closed_form %}
+        <h3 class="td-form-section">Información de cierre</h3>
+        {{ closed_form.as_p }}
         {% endif %}
-      </div>
-
-      <div class="ticket_section ticket_context_panel">
-        <h3>Contexto</h3>
-        <p><span class="info_label">Cliente:</span> <span class="info_value">{{ ticket.customer }}</span></p>
-        <p><span class="info_label">Agente apertura:</span> <span class="info_value">{% if ticket.opening_agent %}{{ ticket.opening_agent }}{% else %}—{% endif %}</span></p>
-        <p><span class="info_label">Fecha apertura:</span> <span class="info_value">{{ ticket.opening_date }}</span></p>
-      </div>
-    </div>
+        <div class="td-form-actions">
+          <a class="td-btn td-secondary" href="{% url 'ticket_view' ticket.id %}">Cancelar</a>
+          <button class="td-btn td-primary" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+    {% include 'tickets/_detail_properties.html' %}
   </div>
 </div>
 {% endblock %}

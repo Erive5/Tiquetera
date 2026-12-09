@@ -11,8 +11,9 @@ Ver claude/r1b-plan-resolucion-segura.md. Se distinguen dos casos:
 import io
 import threading
 import unittest
+from html.parser import HTMLParser
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, Permission, User
 from django.core.exceptions import PermissionDenied
 from django.core.management import call_command
 from django.db import connection, transaction
@@ -299,40 +300,104 @@ class VistaEditarTests(_Base, TestCase):
 
 # --- 3. Plantillas: acciones según categoría y permisos ------------------------------
 
+class _AccionesHTML(HTMLParser):
+    """Extrae del HTML los href de los <a> y los destinos de envío de formularios.
+
+    Las aserciones se basan en etiquetas, atributos y URLs (reverse()), no en
+    clases CSS, para no depender del diseño de las plantillas.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.enlaces, self.envios = [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "a" and a.get("href"):
+            self.enlaces.append(a["href"])
+        elif tag == "form":
+            self.envios.append(a.get("action") or "")
+        elif tag in ("button", "input") and a.get("formaction"):
+            self.envios.append(a["formaction"])
+
+
 class PlantillasResolverTests(_Base, TestCase):
     def setUp(self):
         self._preparar()
 
-    def _enlace(self, t):
-        return '<a class="solve_link" href="%s">' % reverse("solve_ticket", args=[t.id])
+    def _pagina(self, url):
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        acciones = _AccionesHTML()
+        acciones.feed(html)
+        acciones.close()
+        return html, acciones
+
+    def _assert_no_resuelve_por_post(self, html, acciones, t):
+        # Ningún formulario (ni formaction) envía a la resolución, y la página
+        # no referencia el endpoint POST solve_button.
+        destinos = {reverse("solve_ticket", args=[t.id]), reverse("solve_button", args=[t.id])}
+        self.assertFalse(destinos & set(acciones.envios))
+        self.assertNotIn(reverse("solve_button", args=[t.id]), html)
+
+    def _assert_resolver_por_get(self, html, acciones, t):
+        self.assertIn(reverse("solve_ticket", args=[t.id]), acciones.enlaces)
+        self._assert_no_resuelve_por_post(html, acciones, t)
+
+    def _assert_sin_resolver(self, html, acciones, t):
+        self.assertNotIn(reverse("solve_ticket", args=[t.id]), acciones.enlaces)
+        self._assert_no_resuelve_por_post(html, acciones, t)
+
+    def _quitar_change_ticket_a_agentes(self):
+        Group.objects.get(name=ROLE_AGENTE).permissions.remove(
+            Permission.objects.get(codename="change_ticket", content_type__app_label="Helpdesk"))
 
     def test_listado_muestra_resolver_solo_en_categoria_abierta(self):
-        abierto, custom = self._ticket(), self._ticket(self.abierto_custom)
+        abiertos = [self._ticket(), self._ticket(self.abierto_custom)]
         cerrados = [self._ticket(self.resuelto), self._ticket(self.no_aplica), self._ticket(self.sin_clasificar)]
         for u in (self.jefe_u, self.agente_u):
             self.client.force_login(u)
-            html = self.client.get(reverse("tickets")).content.decode()
+            html, acciones = self._pagina(reverse("tickets"))
             with self.subTest(usuario=u.username):
-                self.assertIn(self._enlace(abierto), html)
-                self.assertIn(self._enlace(custom), html)
+                for t in abiertos:
+                    self._assert_resolver_por_get(html, acciones, t)
                 for t in cerrados:
-                    self.assertNotIn(self._enlace(t), html)
+                    self._assert_sin_resolver(html, acciones, t)
+
+    def test_listado_sin_autorizacion_no_muestra_resolver(self):
+        tickets = [self._ticket(), self._ticket(self.abierto_custom), self._ticket(self.resuelto)]
+        self.client.force_login(self.cliente_u)
+        html, acciones = self._pagina(reverse("tickets"))
+        for t in tickets:
+            with self.subTest(usuario="cliente", ticket=t.id):
+                self._assert_sin_resolver(html, acciones, t)
+        self._quitar_change_ticket_a_agentes()
+        self.client.force_login(self.agente_u)
+        html, acciones = self._pagina(reverse("tickets"))
+        for t in tickets:
+            with self.subTest(usuario="agente sin change_ticket", ticket=t.id):
+                self._assert_sin_resolver(html, acciones, t)
 
     def test_detalle_usa_enlace_get_y_no_un_post_a_solve_button(self):
         self.client.force_login(self.agente_u)
         abierto = self._ticket()
-        html = self.client.get(reverse("ticket_view", args=[abierto.id])).content.decode()
-        self.assertIn(self._enlace(abierto), html)
-        self.assertNotIn(reverse("solve_button", args=[abierto.id]), html)
-        for estado in (self.resuelto, self.sin_clasificar):
+        self._assert_resolver_por_get(*self._pagina(reverse("ticket_view", args=[abierto.id])), abierto)
+        for estado in (self.resuelto, self.no_aplica, self.sin_clasificar):
             t = self._ticket(estado)
             with self.subTest(estado=str(estado)):
-                self.assertNotIn(self._enlace(t), self.client.get(reverse("ticket_view", args=[t.id])).content.decode())
+                self._assert_sin_resolver(*self._pagina(reverse("ticket_view", args=[t.id])), t)
 
     def test_cliente_nunca_ve_resolver_en_el_detalle(self):
         t = self._ticket()
         self.client.force_login(self.cliente_u)
-        self.assertNotContains(self.client.get(reverse("ticket_view", args=[t.id])), "solve_link")
+        self._assert_sin_resolver(*self._pagina(reverse("ticket_view", args=[t.id])), t)
+
+    def test_agente_sin_change_ticket_no_ve_resolver_en_el_detalle(self):
+        t = self._ticket()
+        self._quitar_change_ticket_a_agentes()
+        self.client.force_login(self.agente_u)
+        self._assert_sin_resolver(*self._pagina(reverse("ticket_view", args=[t.id])), t)
 
 
 # --- 4. Históricos ------------------------------------------------------------------------

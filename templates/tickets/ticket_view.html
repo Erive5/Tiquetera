@@ -1,48 +1,50 @@
 {% extends 'base.html' %}
-{% block title %} Datos ticket {% endblock %}
-{% block user_type %} {{user_type}} {% endblock %}
-{% block content %} 
-<div class="container">
-    <div class="title">
-        <h1>Ticket </h1>        
+{% load static %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block user_type %}{{ user_type }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/ticket_detail.css' %}">
+<div class="td-page">
+  <a class="td-back" href="{% url 'tickets' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a tickets</a>
+  <header class="td-header">
+    <div class="td-heading">
+      <p class="td-eyebrow">Ticket #{{ ticket.id }}</p>
+      <h1>{{ ticket.issue }}</h1>
+      <div class="td-badges">
+        {% include 'tickets/_status_badge.html' %}
+        <span class="td-priority"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority|default_if_none:"Sin prioridad" }}</span>
+      </div>
     </div>
-    <div class="content_box">
-        <div class="data_container">
-            <div class="column">
-                <p>Id ticket: {{ ticket.id }}</p>
-                <p>Visualizando como: {{ user_type }}</p>
-                <p>Agente apertura: {{ ticket.opening_agent }}</p>
-                <p>Fecha apertura: {{ ticket.opening_date|date:"d/m/Y" }}</p>
-                <p>Asunto: {{ ticket.issue }}</p>
-                <p>Cliente: {{ ticket.customer }} </p>
-                <p>Observación: {{ ticket.observation }}</p>
-                <p>Prioridad: {{ ticket.priority }}</p>
-                <p>Tipo: {{ ticket.type }}</p>
-                <p>Estado: {{ ticket.status }}</p>
-                <p>Area asignada: {{ ticket.asigned_area }}</p>
-                {% if ticket.solution and ticket.closure_agent and ticket.closing_date %}
-                <p>Solución: {{ ticket.solution }}</p>
-                <p>Agente de Cierre: {{ ticket.closure_agent }}</p>
-                <p>Fecha de Cierre: {{ ticket.closing_date|date:"d/m/Y" }}</p>
-                {% endif %}
-                
-                {% if user_type == "Administrador" or user_type == "Agente" %}
-                <div class="button_container">
-                    {% comment %}R1b: «Resolver» navega al formulario de resolución (GET); ya no cierra con un POST. Se muestra según acciones calculadas en el servidor (permiso, alcance y categoría abierta), no según el texto del estado.{% endcomment %}
-                    {% if acciones.resolver %}
-                    <a class="solve_link" href="{% url 'solve_ticket' ticket.id %}"><i class="fa-solid fa-check" aria-hidden="true"></i> Resolver</a>
-                    {% endif %}
-                    <form id="button_box_edit" method="get" action="{% url 'edit_ticket' ticket.id %}">
-                        <button class="edit_button" type="submit" aria-label="Editar ticket {{ ticket.id }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                    </form>
-                    <form id="button_box_delete" method="post" action="{% url 'delete_ticket' ticket.id %}">
-                        {% csrf_token %}
-                        <button class="delete_button" type="submit" aria-label="Eliminar ticket {{ ticket.id }}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-                    </form>
-                </div>
-                {% endif %}
-            </div>
-        </div>
+    {% if user_type == 'Administrador' or user_type == 'Agente' %}
+    <div class="td-actions">
+      <a class="td-btn td-secondary" href="{% url 'edit_ticket' ticket.id %}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Editar</a>
+      {% if acciones.resolver %}
+      <a class="td-btn td-primary" href="{% url 'solve_ticket' ticket.id %}"><i class="fa-solid fa-check" aria-hidden="true"></i> Resolver</a>
+      {% endif %}
+      {% comment %}No se presenta la eliminación: el historial del proyecto indica que se deshabilitó. La autorización sigue en las vistas del servidor.{% endcomment %}
     </div>
+    {% endif %}
+  </header>
+  <div class="td-layout">
+    <div class="td-stack">
+      <section class="td-panel" aria-labelledby="td-description-title">
+        <h2 id="td-description-title">Descripción de la solicitud</h2>
+        <div class="td-prose">{{ ticket.observation|default:"Sin observaciones registradas."|linebreaksbr }}</div>
+      </section>
+      <section class="td-panel" aria-labelledby="td-resolution-title">
+        <h2 id="td-resolution-title">Resolución</h2>
+        {% if ticket.solution and ticket.closure_agent and ticket.closing_date %}
+        <div class="td-prose">{{ ticket.solution|linebreaksbr }}</div>
+        <dl class="td-closure">
+          <div><dt>Agente de cierre</dt><dd>{{ ticket.closure_agent }}</dd></div>
+          <div><dt>Fecha de cierre</dt><dd>{{ ticket.closing_date|date:"d/m/Y" }}</dd></div>
+        </dl>
+        {% else %}
+        <p class="td-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i> No hay una resolución completa registrada.</p>
+        {% endif %}
+      </section>
+    </div>
+    {% include 'tickets/_detail_properties.html' %}
+  </div>
 </div>
 {% endblock %}

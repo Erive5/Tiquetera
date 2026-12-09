@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import update_session_auth_hash
 from .models import *
 from Helpdesk.rbac import ROLE_AGENTE, ROLE_CLIENTE, ROLE_JEFE_DE_MESA
+from unicodedata import normalize
 
 #FORMS USERS
 class custom_authentication_form(AuthenticationForm):
@@ -200,8 +201,43 @@ class resolve_ticket_form(forms.Form):
         error_messages={'required': 'Escribe la solución antes de resolver el ticket.'},
     )
 
+class CatalogDescriptionForm(forms.ModelForm):
+    description_field = None
+
+    @staticmethod
+    def normalized_description(value):
+        return normalize("NFC", value.strip()).casefold()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        field = self.description_field
+        value = cleaned_data.get(field)
+
+        if not value:
+            return cleaned_data
+
+        existing = self._meta.model._default_manager.all()
+
+        if self.instance.pk is not None:
+            existing = existing.exclude(pk=self.instance.pk)
+
+        key = self.normalized_description(value)
+        descriptions = existing.values_list(field, flat=True).iterator()
+
+        if any(
+            text is not None and self.normalized_description(text) == key
+            for text in descriptions
+        ):
+            self.add_error(
+                field,
+                "Ya existe un registro con esta descripción."
+            )
+
+        return cleaned_data    
+
 #FORMS TICKET ATTRIBUTES
-class create_priority_form(forms.ModelForm):
+class create_priority_form(CatalogDescriptionForm):
+    description_field = "priority_description"
     priority_description = forms.CharField(
         label="Descripción Prioridad",
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese nombre prioridad ticket'})
@@ -210,14 +246,18 @@ class create_priority_form(forms.ModelForm):
         model = Priority
         fields = ['priority_description']
 
-class create_type_form(forms.ModelForm):
+
+
+class create_type_form(CatalogDescriptionForm):
+    description_field = "type_description"
     type_description = forms.CharField(label="Descripción Tipo", widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese nombre tipo ticket'})
     ) 
     class Meta:
         model = Type
         fields = ['type_description']    
 
-class create_status_form(forms.ModelForm):
+class create_status_form(CatalogDescriptionForm):
+    description_field = "status_description"
     status_description = forms.CharField(label="Descripción Estado", widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese nombre estado ticket'})
     ) 
     class Meta:
@@ -231,7 +271,8 @@ class create_status_form(forms.ModelForm):
             self.instance.category = Status.CATEGORY_OPEN
         return super().save(commit=commit)
 
-class create_area_form(forms.ModelForm):
+class create_area_form(CatalogDescriptionForm):
+    description_field = "area_description"
     area_description = forms.CharField(label="Descripción Área", widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese nombre área trabajo'})
     ) 
     class Meta:

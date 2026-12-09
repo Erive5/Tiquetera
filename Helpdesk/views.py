@@ -151,17 +151,22 @@ def modify_password(request, id):
     return render(request, 'modify_password.html', {'form': form, 'user': user})
 
 # CLIENTES
+@require_http_methods(["GET", "POST"])
 def customer_signup(request):
+    if request.user.is_authenticated:
+        is_authorized_staff = (
+            user_in_group(request.user, ROLE_AGENTE)
+            or user_in_group(request.user, ROLE_JEFE_DE_MESA)
+        )
+
+        if not is_authorized_staff or not request.user.has_perm(
+            "Helpdesk.add_profile"
+        ):
+            raise PermissionDenied
+
     if request.method == 'GET':
         return render(request, 'customer/customer_signup.html', {'form': customer_creation_form()})
 
-    # 3.2.2: se valida con el formulario real (hereda de UserCreationForm)
-    # en vez de leer el POST a mano. Esto activa, gratis, lo que Django ya
-    # trae: coincidencia de password1/password2, AUTH_PASSWORD_VALIDATORS
-    # (longitud, comunes, solo numericas, similitud con el usuario) y un
-    # error de formulario legible para username duplicado (clean_username),
-    # en vez de una excepcion cruda de la base de datos. Un formulario
-    # invalido nunca llega a crear nada.
     form = customer_creation_form(request.POST)
     if not form.is_valid():
         return render(request, 'customer/customer_signup.html', {'form': form})

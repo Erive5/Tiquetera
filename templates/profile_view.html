@@ -1,40 +1,56 @@
-{% extends "base.html" %} 
-{% block title %} Mi perfil {% endblock %}
-
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mi perfil{% endblock %}
 {% block content %}
-<div class="container">
-    
-        <div class="title">
-            <h1>Mi Perfil</h1>
-        </div>
-
-    <div class="content_container user_info_table">
-        
-            <h3 class="info user_info"><i class="icons fa-solid fa-user"></i>Información Usuario</h3>
-            <p class="table_key user_key">Usuario:</p> <p class="table_value user_value">{{ user.username }}</p>
-            <p class="table_key type_key">Tipo cuenta: </p>
-                {% if user_type == "Administrador" %}
-                    <p class="table_value type_value">Jefe de Mesa</p>
-                {% elif user_type == "Agente" %}
-                   <p class="table_value type_value">Agente</p> 
-                {% else %}
-                <p class="table_value type_value">Cliente</p>
-                {% endif %}
-            </p>
-            <p class="table_key reg_date_key">Fecha registro:</p> <p class="table_value reg_date_value">{{ user.date_joined|date:"d/m/Y" }}</p>
-            {% if user_type == "Administrador" or user_type == "Agente" %}
-                <p class="table_key optional_key">Área:</p> <p class="table_value optional_value"> {{ user.profile_user.area }}</p>
-            {% else %}
-                <p class="table_key optional_key">Última actividad:</p> <p class="table_value optional_value">{{ user.last_login }}</p>
-            {% endif %}
-
-            <h3 class="info personal_info"><i class="icons fa-solid fa-phone"></i>Datos contacto</h3>
-            <p class="table_key firstname_key">Nombre:</p>  <p class="table_value firstname_value">{{ user.first_name }}</p>
-            <p class="table_key lastname_key">Apellido:</p> <p class="table_value lastname_value"> {{ user.last_name }}</p>
-            <p class="table_key phone_key">Teléfono:</p> <p class="table_value phone_value"> {{ user.profile_user.phone }}</p>
-        
-        <button><a href="{% url 'modify_password' user.profile_user.id %}"><i class="fa-solid fa-unlock-keyhole"></i> Modificar contraseña</a></button>
-        <button><a href="{% url 'modify_user_data' user.profile_user.id %}"><i class="fa-solid fa-user-pen"></i> Modificar datos</a></button>
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+<div class="ac-page">
+  <header class="ac-header">
+    <p class="ac-eyebrow">Configuración de cuenta</p>
+    <h1>Mi perfil</h1>
+    <p>Administra tu información personal y la seguridad de tu cuenta.</p>
+  </header>
+  <section class="ac-card" aria-labelledby="ac-person-heading">
+    <div class="ac-identity">
+      <div class="ac-avatar" aria-hidden="true">{% if user.first_name %}{{ user.first_name|slice:':1'|upper }}{% if user.last_name %}{{ user.last_name|slice:':1'|upper }}{% endif %}{% else %}{{ user.username|slice:':1'|upper }}{% endif %}</div>
+      <div class="ac-identity-text">
+        <h2>{{ user.get_full_name|default:user.username }}</h2>
+        <p>{% if user_type == "Administrador" %}Jefe de Mesa{% elif user_type == "Agente" %}Agente{% else %}Cliente{% endif %}{% if user_type == "Administrador" or user_type == "Agente" %}{% if user.profile_user.area %} · {{ user.profile_user.area }}{% endif %}{% endif %}</p>
+      </div>
+      {% if user.profile_user.id %}
+      <a class="ac-secondary" href="{% url 'modify_user_data' user.profile_user.id %}"><i class="fa-solid fa-pen" aria-hidden="true"></i> Editar perfil</a>
+      {% endif %}
     </div>
+    <div class="ac-section">
+      <h2 id="ac-person-heading">Información personal</h2>
+      <dl class="ac-grid">
+        <div><dt>Nombre</dt><dd>{{ user.first_name|default:"No registrado" }}</dd></div>
+        <div><dt>Apellido</dt><dd>{{ user.last_name|default:"No registrado" }}</dd></div>
+        <div><dt>Nombre de usuario</dt><dd>{{ user.username }}</dd></div>
+        <div><dt>Teléfono</dt><dd>{{ user.profile_user.phone|default:"No registrado" }}</dd></div>
+      </dl>
+    </div>
+    <div class="ac-section">
+      <h2>Información de la cuenta</h2>
+      <dl class="ac-grid">
+        <div><dt>Rol</dt><dd>{% if user_type == "Administrador" %}Jefe de Mesa{% elif user_type == "Agente" %}Agente{% else %}Cliente{% endif %}</dd></div>
+        <div><dt>Fecha de registro</dt><dd>{{ user.date_joined|date:"d/m/Y" }}</dd></div>
+        {% if user_type == "Administrador" or user_type == "Agente" %}
+        <div><dt>Área</dt><dd>{{ user.profile_user.area|default:"Sin asignar" }}</dd></div>
+        {% else %}
+        <div><dt>Última actividad</dt><dd>{{ user.last_login|date:"d/m/Y H:i"|default:"Sin registro" }}</dd></div>
+        {% endif %}
+      </dl>
+    </div>
+  </section>
+  <section class="ac-card ac-security" aria-labelledby="ac-security-heading">
+    <div class="ac-security-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="ac-identity-text">
+      <h2 id="ac-security-heading">Seguridad</h2>
+      <p>Gestiona la contraseña de tu cuenta.</p>
+    </div>
+    {% if user.profile_user.id %}
+    <a class="ac-secondary" href="{% url 'modify_password' user.profile_user.id %}"><i class="fa-solid fa-lock" aria-hidden="true"></i> Cambiar contraseña</a>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

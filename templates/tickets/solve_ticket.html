@@ -1,48 +1,44 @@
-{% extends "base.html" %} 
-{% block title %} Resolver ticket {% endblock %}
-
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Resolver ticket #{{ ticket.id }}{% endblock %}
 {% block content %}
-<div class="container">
-  <div class="content_box as-p-form ticket-edit-form">
-    <div class="ticket_edit_header">
-      <h1>#{{ ticket.id }} — {{ ticket.issue }}</h1>
-      <div class="ticket_edit_badges">
-        {% include "tickets/_status_badge.html" %}
-        <span class="status_badge status_badge--neutral"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority }}</span>
-      </div>
+<link rel="stylesheet" href="{% static 'css/ticket_detail.css' %}">
+<div class="td-page">
+  <a class="td-back" href="{% url 'ticket_view' ticket.id %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al ticket</a>
+  <header class="td-header">
+    <div class="td-heading">
+      <p class="td-eyebrow">Ticket #{{ ticket.id }}</p>
+      <h1>Resolver ticket</h1>
+      <p class="td-subtitle">{{ ticket.issue }}</p>
+      <div class="td-badges">{% include 'tickets/_status_badge.html' %}<span class="td-priority"><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority }}</span></div>
     </div>
-    {% if error %}
-    <p class="form-error-message">{{ error }}</p>
-    {% endif %}
-
-    <div class="ticket_edit_layout ticket_edit_layout--solve">
-      <div class="ticket_section ticket_context_panel">
-        <div class="ticket_info">
-        <p><span class="info_label">Fecha apertura:</span> <span class="info_value">{{ ticket.opening_date }}</span></p>
-        <p><span class="info_label">Agente apertura:</span> <span class="info_value">{% if ticket.opening_agent %}{{ ticket.opening_agent }}{% else %}—{% endif %}</span></p>
-        <p><span class="info_label">Prioridad:</span> <span class="info_value">{{ ticket.priority }}</span></p>
-        <p><span class="info_label">Tipo:</span> <span class="info_value">{{ ticket.type }}</span></p>
-        <p><span class="info_label">Cliente:</span> <span class="info_value">{{ticket.customer}}</span></p>
-        <p class="ticket_info_full"><span class="info_label">Observación:</span> <span class="info_value">{{ ticket.observation }}</span></p>
-        <p><span class="info_label">Área derivación:</span> <span class="info_value">{{ ticket.asigned_area }}</span></p>
-        </div>
-      </div>
-
-      <div class="ticket_edit_main">
-        <h3>Resolución</h3>
+  </header>
+  {% if error %}<div class="td-alert" role="alert">{{ error }}</div>{% endif %}
+  <div class="td-layout">
+    <div class="td-stack">
+      <section class="td-panel">
+        <h2>Descripción de la solicitud</h2>
+        <div class="td-prose">{{ ticket.observation|default:"Sin observaciones registradas."|linebreaksbr }}</div>
+      </section>
+      <section class="td-panel td-form-panel" aria-labelledby="td-solve-title">
+        <h2 id="td-solve-title">Resolución</h2>
         {% if no_abierto %}
-        {% comment %}R1b: ticket no abierto (respuesta 409). Sin formulario.{% endcomment %}
-        <p>Estado actual: {{ ticket.status }}.</p>
-        <p><a href="{% url 'ticket_view' ticket.id %}">Volver al detalle del ticket</a></p>
+        <p class="td-empty">El ticket no está abierto. Estado actual: {{ ticket.status }}.</p>
+        <a class="td-btn td-secondary" href="{% url 'ticket_view' ticket.id %}">Volver al detalle</a>
         {% else %}
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button class="save_button" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Resolver</button>
+        <p class="td-hint">Completa la información requerida para registrar la resolución.</p>
+        <form method="post" class="td-form">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <div class="td-form-actions">
+            <a class="td-btn td-secondary" href="{% url 'ticket_view' ticket.id %}">Cancelar</a>
+            <button class="td-btn td-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Resolver ticket</button>
+          </div>
         </form>
         {% endif %}
-      </div>
+      </section>
     </div>
+    {% include 'tickets/_detail_properties.html' %}
   </div>
 </div>
 {% endblock %}
