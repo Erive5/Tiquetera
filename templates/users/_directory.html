@@ -1,0 +1,48 @@
+<div class="um-page">
+  <header class="um-header">
+    <div>
+      <p class="um-eyebrow">Espacio de trabajo / Usuarios</p>
+      <h1>{{ heading }}</h1>
+      <p class="um-description">Consulta y administra los {{ plural_label }} registrados.</p>
+    </div>
+    {% comment %}Mantiene los enlaces originales; en clientes sin resultados, permite registrar si tiene add_profile. La vista sigue autorizando la operación.{% endcomment %}
+    {% if is_agent and perms.Helpdesk.register_agent or not is_agent and perms.Helpdesk.add_profile %}
+    <a class="um-button um-primary" href="{% url signup_route %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Registrar {{ singular }}</a>
+    {% endif %}
+  </header>
+  <form class="um-filters" method="get" action="{% url list_route %}" aria-label="Filtrar {{ plural_label }}">
+    <div class="um-field"><label for="um-first">Nombre</label><input id="um-first" type="text" name="first_name" placeholder="Nombre" value="{{ request.GET.first_name|default:'' }}"></div>
+    <div class="um-field"><label for="um-last">Apellido</label><input id="um-last" type="text" name="last_name" placeholder="Apellido" value="{{ request.GET.last_name|default:'' }}"></div>
+    {% if is_agent %}
+    <div class="um-field"><label for="um-area">Área</label><select id="um-area" name="area"><option value="">Todas las áreas</option>{% for area in areas %}<option value="{{ area.id }}" {% if area.id|stringformat:'s' == request.GET.area %}selected{% endif %}>{{ area.area_description }}</option>{% endfor %}</select></div>
+    {% endif %}
+    <div class="um-field"><label for="um-active">Estado</label><select id="um-active" name="is_active"><option value="">Todos los estados</option><option value="True" {% if request.GET.is_active == 'True' %}selected{% endif %}>Activo</option><option value="False" {% if request.GET.is_active == 'False' %}selected{% endif %}>Inactivo</option></select></div>
+    <div class="um-field"><label for="um-date">Fecha de registro</label><input id="um-date" type="date" name="join_date" value="{{ request.GET.join_date|default:'' }}"></div>
+    <div class="um-filter-actions"><button class="um-button um-secondary" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filtrar</button>
+      {% if request.GET.first_name or request.GET.last_name or request.GET.is_active or request.GET.join_date or request.GET.area %}<a class="um-clear" href="{% url list_route %}">Limpiar</a>{% endif %}
+    </div>
+  </form>
+  <section class="um-card um-directory" aria-labelledby="um-list-heading">
+    <div class="um-card-heading"><h2 id="um-list-heading">{{ heading }} registrados</h2><span class="um-count">{{ people|length }} en esta lista</span></div>
+    {% if people %}
+    <div class="um-table-scroll" tabindex="0" role="region" aria-labelledby="um-list-heading">
+      <table class="um-table">
+        <thead><tr><th scope="col">Nombre</th>{% if is_agent %}<th scope="col">Área</th>{% endif %}<th scope="col">Estado</th><th scope="col">Fecha de registro</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>{% for person in people %}<tr>
+          <td><a class="um-person-link" href="{% url detail_route person.id %}">{% include "users/_identity.html" %}</a></td>
+          {% if is_agent %}<td>{{ person.area|default_if_none:"Sin asignar" }}</td>{% endif %}
+          <td>{% include "users/_account_status.html" %}</td>
+          <td>{{ person.user.date_joined|date:"d/m/Y" }}</td>
+          <td><a class="um-view" href="{% url detail_route person.id %}" aria-label="Ver perfil de {{ person.user.get_full_name|default:person.user.username }}">Ver perfil <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></td>
+        </tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="um-empty"><span class="um-empty-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+      {% if request.GET.first_name or request.GET.last_name or request.GET.is_active or request.GET.join_date or request.GET.area %}
+      <h3>No se encontraron {{ plural_label }}</h3><p>Prueba cambiando los filtros de búsqueda.</p><a class="um-button um-secondary" href="{% url list_route %}">Limpiar filtros</a>
+      {% else %}<h3>No hay {{ plural_label }} registrados</h3><p>Los usuarios registrados aparecerán aquí.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>

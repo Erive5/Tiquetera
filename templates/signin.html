@@ -1,44 +1,25 @@
 {% extends 'base.html' %}
-{% block title %} Inicio de Sesión{% endblock %}
+{% load static %}
+{% block title %}Inicio de sesión{% endblock %}
 {% block content %}
-    <div class="container">
-        <div class="title">
-            <h1>Inicio de sesión</h1>
-        </div>
-        <div class="content_box register-form auth-form">
-            <div class="data_container">
-                <div class="form_card">
-                    <form method="post">
-                        {% csrf_token %}
-                        {% comment %}
-                        4.4.3: {% if error %} se mueve dentro de <form>,
-                        justo despues de csrf_token -- quedaba fuera de
-                        <form> (mismo bug ya corregido en otros formularios
-                        de este incremento). Se conserva la variable
-                        "error" tal cual: a diferencia de
-                        customer_signup.html/agent_signup.html, esta vista
-                        nunca vincula el formulario al POST
-                        (custom_authentication_form() se reinstancia
-                        vacio), asi que no existe un form.non_field_errors
-                        real que mostrar -- el error de autenticacion solo
-                        vive en esta variable de contexto. No se toco
-                        views.py.
-                        {% endcomment %}
-                        {% if error %}
-                            <p>{{ error }}</p>
-                        {% endif %}
-                        <div class="form-group">
-                            <label for="id_username">Usuario:</label>
-                            {{ form.username }}
-                        </div>
-                        <div class="form-group">
-                            <label for="id_password">Contraseña:</label>
-                            {{ form.password }}
-                        </div>
-                        <button type="submit">Ingresar</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+<link rel="stylesheet" href="{% static 'css/access.css' %}">
+<section class="access-page access-page--login">
+    <header class="access-heading">
+        <span class="access-mark"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+        <p class="access-kicker">Tiquetera</p>
+        <h1>Bienvenido de nuevo</h1>
+        <p>Ingresa tus credenciales para continuar.</p>
+    </header>
+    <div class="access-card">
+        <form method="post" class="access-form">
+            {% csrf_token %}
+            {% if error %}<div class="access-alert" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ error }}</div>{% endif %}
+            {% include 'users/_access_field.html' with field=form.username only %}
+            {% include 'users/_access_field.html' with field=form.password only %}
+            <button type="submit" class="access-submit">Iniciar sesión <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
+        {% if not user.is_authenticated %}<p class="access-bottom">¿No tienes una cuenta? <a href="{% url 'customer_signup' %}">Regístrate</a></p>{% endif %}
     </div>
+    <p class="access-note">Sistema de gestión de solicitudes y soporte</p>
+</section>
 {% endblock %}

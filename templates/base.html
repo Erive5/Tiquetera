@@ -1,62 +1,69 @@
-{% load static  %}
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/modernization.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <title>{% block title %} {% endblock %} </title>
+    <title>{% block title %}{% endblock %} | Tiquetera</title>
 </head>
-<body>
-    <nav>
-        <div class="navbar"> 
-            <img src="{% static 'img/2.png' %}" alt="Logo" id="logo">
+<body class="{% if user.is_authenticated %}app-shell{% else %}public-shell{% endif %}">
+    <nav aria-label="Navegación principal">
+        <div class="navbar">
+            <a class="brand" href="{% url 'home' %}">
+                <span class="brand-mark"><i class="fa-solid fa-headset" aria-hidden="true"></i></span>
+                <span>Tiquetera</span>
+            </a>
             <button type="button" id="nav_toggle_btn" class="nav_toggle_btn" aria-expanded="false" aria-controls="navList">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 <span class="sr-only">Abrir menú de navegación</span>
             </button>
             <ul class="navList" id="navList">
-                <li class="navItem"><a href="{% url 'home' %}">Inicio</a></li>
+                <li class="navItem"><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}><i class="fa-solid fa-house" aria-hidden="true"></i> Inicio</a></li>
                 {% if user.is_authenticated %}
-                <li class="navItem"><a href="{% url 'my_profile' %}">Mi perfil</a></li>
-                <li class="navItem"><a href="{% url 'tickets' %}">Tickets</a></li>
+                <li class="navItem"><a href="{% url 'my_profile' %}" {% if request.resolver_match.url_name == 'my_profile' %}aria-current="page"{% endif %}><i class="fa-regular fa-user" aria-hidden="true"></i> Mi perfil</a></li>
+                <li class="navItem"><a href="{% url 'tickets' %}" {% if request.resolver_match.url_name == 'tickets' or request.resolver_match.url_name == 'customer_tickets' %}aria-current="page"{% endif %}><i class="fa-solid fa-inbox" aria-hidden="true"></i> Tickets</a></li>
                 {% if perms.Helpdesk.view_priority or perms.Helpdesk.view_type or perms.Helpdesk.view_status or perms.Helpdesk.view_area %}
                 <li class="navItem dropdown">
-                    <input type="checkbox" id="attributos_checkbox" class="dropdown_toggle"> <!-- Checkbox -->
-                    <label for="attributos_checkbox" class="dropbtn_atributos">Atributos Tickets</label>
-                    <div class="dropdown_content" id="attributos_content"> <!-- Dropdown content -->
-                        {% if perms.Helpdesk.view_priority %}<a href="{% url 'priorities' %}">Gestión prioridades</a>{% endif %}
-                        {% if perms.Helpdesk.view_type %}<a href="{% url 'types' %}">Gestión tipos</a>{% endif %}
-                        {% if perms.Helpdesk.view_status %}<a href="{% url 'statuses' %}">Gestión estados</a>{% endif %}
-                        {% if perms.Helpdesk.view_area %}<a href="{% url 'areas' %}">Gestión áreas</a>{% endif %}
+                    <input type="checkbox" id="attributos_checkbox" class="dropdown_toggle">
+                    <label for="attributos_checkbox" class="dropbtn_atributos"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Configuración</label>
+                    <div class="dropdown_content" id="attributos_content">
+                        {% if perms.Helpdesk.view_priority %}<a href="{% url 'priorities' %}">Prioridades</a>{% endif %}
+                        {% if perms.Helpdesk.view_type %}<a href="{% url 'types' %}">Tipos de ticket</a>{% endif %}
+                        {% if perms.Helpdesk.view_status %}<a href="{% url 'statuses' %}">Estados</a>{% endif %}
+                        {% if perms.Helpdesk.view_area %}<a href="{% url 'areas' %}">Áreas</a>{% endif %}
                     </div>
                 </li>
                 {% endif %}
                 {% if perms.Helpdesk.view_profile and user_type == "Administrador" %}
-                    <li class="navItem"><a href="{% url 'agents' %}">Agentes</a></li>
+                <li class="navItem"><a href="{% url 'agents' %}" {% if request.resolver_match.url_name == 'agents' %}aria-current="page"{% endif %}><i class="fa-solid fa-headset" aria-hidden="true"></i> Agentes</a></li>
                 {% endif %}
                 {% if perms.Helpdesk.view_profile %}
-                    <li class="navItem"><a href="{% url 'customers' %}">Clientes</a></li>
+                <li class="navItem"><a href="{% url 'customers' %}" {% if request.resolver_match.url_name == 'customers' %}aria-current="page"{% endif %}><i class="fa-solid fa-users" aria-hidden="true"></i> Clientes</a></li>
                 {% endif %}
-                <li class="navItem"><a href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión">
-                    <i id="logout_button" class="icons fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                </a></li>
+                <li class="navItem"><a href="{% url 'logout' %}" title="Cerrar sesión"><i id="logout_button" class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión</a></li>
                 {% else %}
                 <li class="navItem"><a href="{% url 'signin' %}">Iniciar sesión</a></li>
                 <li class="navItem"><a href="{% url 'customer_signup' %}">Registrarse</a></li>
                 {% endif %}
             </ul>
+            {% if user.is_authenticated %}
+            <div class="nav-account">
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <small>{{ user_type }}</small>
+            </div>
+            {% endif %}
         </div>
-            
     </nav>
-    {% block content %}
-
-    {% endblock %} 
+    <main class="app-main">
+        {% block content %}{% endblock %}
+    </main>
     <footer>
         <div class="content_footer">
             <a href="https://github.com/Erive5">
-                <i class="fa-brands fa-github"></i>
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
                 <p>Desarrollado por Erika Mejías</p>
             </a>
         </div>

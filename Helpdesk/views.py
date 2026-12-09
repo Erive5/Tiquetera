@@ -54,8 +54,7 @@ def _customer_profile_redirect(request):
     sigue su flujo normal sin ningun cambio de comportamiento.
 
     No se usa para Agente/Jefe de Mesa: ese flujo (agent_signup/
-    agent_complete_profile) tiene su propio bug conocido y documentado por
-    separado (ver claude/rbac-progreso.md, "Riesgos abiertos"), fuera del
+    agent_complete_profile) tiene su propio bug, fuera del
     alcance de este incremento."""
     if user_in_group(request.user, ROLE_CLIENTE) and not Profile.objects.filter(user=request.user).exists():
         return redirect('customer_complete_profile', customer_id=request.user.id)
@@ -151,17 +150,22 @@ def modify_password(request, id):
     return render(request, 'modify_password.html', {'form': form, 'user': user})
 
 # CLIENTES
+@require_http_methods(["GET", "POST"])
 def customer_signup(request):
+    if request.user.is_authenticated:
+        is_authorized_staff = (
+            user_in_group(request.user, ROLE_AGENTE)
+            or user_in_group(request.user, ROLE_JEFE_DE_MESA)
+        )
+
+        if not is_authorized_staff or not request.user.has_perm(
+            "Helpdesk.add_profile"
+        ):
+            raise PermissionDenied
+
     if request.method == 'GET':
         return render(request, 'customer/customer_signup.html', {'form': customer_creation_form()})
 
-    # 3.2.2: se valida con el formulario real (hereda de UserCreationForm)
-    # en vez de leer el POST a mano. Esto activa, gratis, lo que Django ya
-    # trae: coincidencia de password1/password2, AUTH_PASSWORD_VALIDATORS
-    # (longitud, comunes, solo numericas, similitud con el usuario) y un
-    # error de formulario legible para username duplicado (clean_username),
-    # en vez de una excepcion cruda de la base de datos. Un formulario
-    # invalido nunca llega a crear nada.
     form = customer_creation_form(request.POST)
     if not form.is_valid():
         return render(request, 'customer/customer_signup.html', {'form': form})
@@ -365,7 +369,7 @@ def agent_view(request, id):
 @permission_required('Helpdesk.register_agent', raise_exception=True)
 def agent_signup(request):
     # 3.2.4: agent_signup tenia el mismo patron de bugs que customer_signup
-    # antes de 3.2.2 (ver claude/rbac-progreso.md, "Riesgos abiertos"):
+    # :
     #   (a) El GET pasaba la CLASE customer_creation_form (no una instancia)
     #       a la plantilla -> AttributeError al renderizar (label_tag no
     #       existe en un campo de clase sin instanciar). El formulario de

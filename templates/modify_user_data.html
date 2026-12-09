@@ -1,18 +1,24 @@
 {% extends 'base.html' %}
-{% block title %} Modificar datos {% endblock %}
+{% load static %}
+{% block title %}Editar perfil{% endblock %}
 {% block content %}
-<div class="container">
-    <div class="title">
-        <h1>Modificar datos perfil</h1>
-    </div>
-    <div class="content_box as-p-form">
-      <div class="data_container">
-        <form action="" method="post">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="save_button" type="submit"><p><i class="fa-solid fa-floppy-disk"></i> Guardar</p></button>
-        </form>
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+<div class="ac-page ac-form-page">
+  <a class="ac-back" href="{% url 'my_profile' %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a mi perfil</a>
+  <header class="ac-header">
+    <h1>Editar perfil</h1>
+    <p>Actualiza los datos asociados a tu cuenta.</p>
+  </header>
+  <section class="ac-card" aria-labelledby="ac-edit-heading">
+    <h2 id="ac-edit-heading">Información personal</h2>
+    <form action="" method="post" class="ac-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="ac-actions">
+        <a class="ac-secondary" href="{% url 'my_profile' %}">Cancelar</a>
+        <button class="ac-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar cambios</button>
       </div>
-    </div>
+    </form>
+  </section>
 </div>
 {% endblock %}

@@ -1,57 +1,8 @@
 {% extends 'base.html' %}
-    {% block content %}
-    <div class="container">
-        <div class="title"> 
-            <h1>Prioridades</h1>
-        </div>
-        {% if error %}
-        <p class="error">{{ error }}</p>
-        {% endif %}
-        <div class="content_box">
-            <div class="dropdown">
-                <input type="checkbox" id="toggle-form">
-                <label class="label_dropdown" for="toggle-form">
-                    <h1><i class="fa-solid fa-circle-chevron-down"></i> Crear prioridad </h1>
-                </label>
-                <form method="post">    
-                    {% csrf_token %}
-                    {{ form.as_p }}
-                    <button class="save_button" type="submit"><p><i class="fa-solid fa-floppy-disk"></i> Guardar</p></button>
-                </form>
-            </div>
-
-            <div class="data_container">
-                {% if priorities %}
-               <div class="table_container">
-                   <table class="ticket_table">
-                       <tr>
-                           <th>ID</th>
-                           <th>Descripción</th>
-                           <th>Acción</th>
-                       </tr>
-                       
-                   {% for priority in priorities %}
-                   <tr>
-                       <td>{{ priority.id }}</td>
-                       <td>{{ priority.priority_description }}</td>
-                       <td>
-                           <form method="get" action="{% url 'edit_priority' priority.id %}">
-                               <button type="submit" aria-label="Editar prioridad {{ priority.priority_description }}"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
-                           </form>
-                           <form  method="post" action="{% url 'delete_priority' priority.id %}">
-                               {% csrf_token %}
-                               <button class="delete_button" type="submit" aria-label="Eliminar prioridad {{ priority.priority_description }}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
-                           </form>
-                   </tr>
-                   {% endfor %}
-                   </table>
-                   {% else %}
-                   <div class="no_tickets">
-                       No hay prioridades para mostrar
-                   </div>
-                   {% endif %}
-               </div>
-            </div>     
-        </div>
-    </div>
-    {% endblock %}
+{% load static %}
+{% block title %}Prioridades{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/catalogs.css' %}">
+{% include 'tickets/_catalog_list.html' with catalog='priorities' catalog_title='Prioridades' singular='prioridad' new_label='Nueva prioridad' description='Define el nivel de urgencia de los tickets.' icon='flag' items=priorities can_add=perms.Helpdesk.add_priority can_edit=perms.Helpdesk.change_priority can_delete=perms.Helpdesk.delete_priority edit_route='edit_priority' delete_route='delete_priority' %}
+<script src="{% static 'js/catalogs.js' %}" defer></script>
+{% endblock %}

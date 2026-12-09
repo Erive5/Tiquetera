@@ -1,0 +1,7 @@
+<div class="um-identity">
+  <span class="um-avatar" aria-hidden="true">{% if person.user.first_name %}{{ person.user.first_name|slice:':1'|upper }}{{ person.user.last_name|slice:':1'|upper }}{% else %}{{ person.user.username|slice:':1'|upper }}{% endif %}</span>
+  <div class="um-identity-text">
+    <strong>{{ person.user.get_full_name|default:person.user.username }}</strong>
+    <small>{{ person.user.username }}</small>
+  </div>
+</div>

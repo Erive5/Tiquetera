@@ -1,22 +1,7 @@
 {% extends 'base.html' %}
-{% block title %} Editar área {% endblock %}
+{% load static %}
+{% block title %}Editar área{% endblock %}
 {% block content %}
-<div class="container">
-<div class="title">
-    <h1>Editar área </h1>
-</div>
-{% if error %}
-<p>{{ error }}</p>
-{% endif %}
-<div class="content_box as-p-form">
-    <div class="data_container">
-        <h3>ID: {{ area.id }}</h3>
-        <form action="" method="post">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="save_button" type="submit"><p><i class="fa-solid fa-floppy-disk"></i> Guardar</p></button>
-        </form>
-    </div>
-</div>
-</div>
+<link rel="stylesheet" href="{% static 'css/catalogs.css' %}">
+{% include 'tickets/_catalog_edit.html' with catalog='areas' catalog_title='Áreas' singular='área' item=area list_route='areas' %}
 {% endblock %}

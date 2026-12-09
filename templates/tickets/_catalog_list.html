@@ -1,0 +1,43 @@
+<div class="cat-page">
+  <header class="cat-heading">
+    <p class="cat-eyebrow">Espacio de trabajo / Configuración</p>
+    <h1>Configuración</h1>
+    <p>Administra los atributos y parámetros de los tickets.</p>
+  </header>
+  {% include 'tickets/_catalog_tabs.html' %}
+  {% if error %}<div class="cat-alert" role="alert">{{ error }}</div>{% endif %}
+  <section class="cat-card" aria-labelledby="catalog-title">
+    <div class="cat-card-header">
+      <div class="cat-card-intro">
+        <span class="cat-icon"><i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i></span>
+        <div><h2 id="catalog-title">{{ catalog_title }}</h2><p>{{ description }}</p></div>
+      </div>
+      <span class="cat-count">{{ items|length }} en esta lista</span>
+    </div>
+    {% if can_add %}
+    <details class="cat-create" {% if form.errors or error %}open{% endif %}>
+      <summary class="cat-button cat-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ new_label }}</summary>
+      <form method="post" class="cat-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="cat-form-actions"><button class="cat-button cat-primary" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar</button></div>
+      </form>
+    </details>
+    {% endif %}
+    <div class="cat-table-scroll">
+      <table class="cat-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Descripción</th>{% if can_edit or can_delete %}<th scope="col" class="cat-actions-col">Acciones</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for item in items %}
+          {% if catalog == 'priorities' %}{% include 'tickets/_catalog_row.html' with label=item.priority_description %}
+          {% elif catalog == 'types' %}{% include 'tickets/_catalog_row.html' with label=item.type_description %}
+          {% elif catalog == 'statuses' %}{% include 'tickets/_catalog_row.html' with label=item.status_description %}
+          {% else %}{% include 'tickets/_catalog_row.html' with label=item.area_description %}{% endif %}
+        {% empty %}
+          <tr><td colspan="{% if can_edit or can_delete %}3{% else %}2{% endif %}"><div class="cat-empty"><i class="fa-solid fa-inbox" aria-hidden="true"></i><h3>No hay registros</h3><p>Este catálogo todavía está vacío.</p></div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

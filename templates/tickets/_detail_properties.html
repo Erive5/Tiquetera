@@ -1,0 +1,11 @@
+<section class="td-panel td-properties" aria-labelledby="td-properties-title">
+  <h2 id="td-properties-title">Propiedades</h2>
+  <dl>
+    <div><dt>Cliente</dt><dd>{{ ticket.customer|default_if_none:"Sin cliente" }}</dd></div>
+    <div><dt>Agente de apertura</dt><dd>{{ ticket.opening_agent|default_if_none:"Sin agente" }}</dd></div>
+    <div><dt>Área asignada</dt><dd>{{ ticket.asigned_area|default_if_none:"Sin asignar" }}</dd></div>
+    <div><dt>Tipo</dt><dd>{{ ticket.type|default_if_none:"Sin tipo" }}</dd></div>
+    <div><dt>Prioridad</dt><dd><i class="fa-solid fa-flag" aria-hidden="true"></i> {{ ticket.priority|default_if_none:"Sin prioridad" }}</dd></div>
+    <div><dt>Fecha de apertura</dt><dd>{{ ticket.opening_date|date:"d/m/Y" }}</dd></div>
+  </dl>
+</section>

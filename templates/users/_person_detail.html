@@ -1,0 +1,23 @@
+<div class="um-page um-detail">
+  <a class="um-back" href="{% url list_route %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a {% if is_agent %}agentes{% else %}clientes{% endif %}</a>
+  <header class="um-header"><div><p class="um-eyebrow">Espacio de trabajo / Usuarios</p><h1>Detalle de {{ role_label|lower }}</h1><p class="um-description">Consulta la información y el estado de la cuenta.</p></div></header>
+  <section class="um-card um-person-card" aria-labelledby="um-person-heading">
+    <div class="um-person-header">{% include "users/_identity.html" %}{% include "users/_account_status.html" %}</div>
+    <div class="um-section"><h2 id="um-person-heading">Información personal</h2>
+      <dl class="um-grid"><div><dt>Nombre</dt><dd>{{ person.user.first_name|default:"No registrado" }}</dd></div><div><dt>Apellido</dt><dd>{{ person.user.last_name|default:"No registrado" }}</dd></div><div><dt>Nombre de usuario</dt><dd>{{ person.user.username }}</dd></div><div><dt>Teléfono</dt><dd>{{ person.phone|default_if_none:"No registrado" }}</dd></div></dl>
+    </div>
+    <div class="um-section"><h2>Información de la cuenta</h2><dl class="um-grid"><div><dt>Rol</dt><dd>{{ role_label }}</dd></div><div><dt>Fecha de registro</dt><dd>{{ person.user.date_joined|date:"d/m/Y" }}</dd></div>{% if is_agent %}<div><dt>Área</dt><dd>{{ person.area|default_if_none:"Sin asignar" }}</dd></div>{% endif %}</dl></div>
+  </section>
+  {% if perms.Helpdesk.manage_user_status %}
+  <section class="um-card um-person-card um-access" aria-labelledby="um-access-heading">
+    <h2 id="um-access-heading">Acceso al sistema</h2>
+    {% if person.user.is_active %}
+    <p>Desactiva el acceso de esta cuenta cuando ya no sea necesario.</p>
+    <form class="um-access-form" action="{% url 'deactivate_user' person.id %}" method="post">{% csrf_token %}{{ form.as_p }}<div class="um-access-actions"><button type="submit" class="um-button um-danger"><i class="fa-solid fa-user-slash" aria-hidden="true"></i> Desactivar usuario</button></div></form>
+    {% else %}
+    <p>Reactiva esta cuenta para permitir nuevamente su acceso.</p>
+    <form class="um-access-form" action="{% url 'activate_user' person.id %}" method="post">{% csrf_token %}{{ form.as_p }}<div class="um-access-actions"><button type="submit" class="um-button um-primary"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Reactivar usuario</button></div></form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>

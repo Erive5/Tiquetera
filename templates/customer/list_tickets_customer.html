@@ -1,127 +1,79 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %} Gestión Tickets {% endblock %}
+{% block title %}Mis tickets{% endblock %}
 
-{% block content %} 
-<div class="container">
-  <div class="title">
-    <h1>Gestión Tickets</h1>
-  </div>
-  
-  <div class="content_box">
-    {% comment %}
-    4.3B: ver nota equivalente en list_tickets_head.html sobre por que
-    cada clave de request.GET se extrae primero por separado.
-    {% endcomment %}
-    {% with gt=request.GET.type gs=request.GET.status gsd=request.GET.specific_date %}
-    {% with active_filters=gt|add:gs|add:gsd %}
-    {% comment %}
-    4.3D: ver nota equivalente en list_tickets_head.html sobre el boton
-    colapsable de filtros (mejora progresiva, panel visible sin JS).
-    {% endcomment %}
+{% block content %}
+<section class="customer-tickets" aria-labelledby="customer-tickets-title">
+  <header class="ct-header">
+    <div>
+      <p class="ct-eyebrow">Portal de soporte</p>
+      <h1 id="customer-tickets-title">Mis tickets</h1>
+      <p class="ct-description">Consulta y haz seguimiento de tus solicitudes de soporte.</p>
+    </div>
+    {% if perms.Helpdesk.add_ticket %}
+      <a class="ct-primary" href="{% url 'create_ticket' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo ticket</a>
+    {% endif %}
+  </header>
+
+  {% with gt=request.GET.type gs=request.GET.status gsd=request.GET.specific_date %}
+  {% with active_filters=gt|add:gs|add:gsd %}
+  <form class="ct-filter-form" method="GET" aria-label="Filtrar tickets">
     <button type="button" id="filters_toggle_btn" class="filters_toggle_btn" aria-expanded="true" aria-controls="filters_container">
-      <i class="fa-solid fa-filter"></i> Filtros
-      {% if active_filters %}
-      <span class="filters_active_dot" aria-hidden="true"></span>
-      <span class="sr-only">(hay filtros activos)</span>
-      {% endif %}
+      <i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros
+      {% if active_filters %}<span class="filters_active_dot" aria-hidden="true"></span><span class="sr-only">(hay filtros activos)</span>{% endif %}
     </button>
-    <form method="GET">
-    <div class="filters_container" id="filters_container">
-      <p>Opciones de filtrado</p>
+    <div class="filters_container ct-filters" id="filters_container">
       <div class="select_container">
         {% include "tickets/_ticket_filters_shared_selects.html" %}
-      </div> <!-- select container end-->
-
+      </div>
       <div class="input_container">
-          {% include "tickets/_ticket_filters_shared_tail.html" %}
-      </div> <!-- input container end-->
-    </div>  <!-- filters container end -->
+        {% include "tickets/_ticket_filters_shared_tail.html" %}
+      </div>
+      {% if active_filters %}<a class="ct-clear" href="{% url 'customer_tickets' %}">Limpiar filtros</a>{% endif %}
+    </div>
   </form>
 
+  <section class="ct-panel" aria-labelledby="ct-results-title">
+    <header class="ct-panel-header">
+      <h2 id="ct-results-title">Solicitudes</h2>
+      {% if tickets %}<span class="ct-count">{{ tickets|length }} ticket{{ tickets|length|pluralize }}</span>{% endif %}
+    </header>
     {% if tickets %}
-    {% if perms.Helpdesk.add_ticket %}
-    <a class="create_button" href="{% url 'create_ticket' %}"><i class="fa-solid fa-plus"></i> Crear ticket</a>
-    {% endif %}
-      <table class="ticket_table ticket_table--list">
-        <thead>
-          <tr>
-            <th scope="col">Detalles</th>
-            <th scope="col">Id</th>
-            <th scope="col">Asunto</th>
-            <th scope="col">Agente apertura</th>
-            <th scope="col">Fecha Apertura</th>
-            <th scope="col">Tipo</th>
-            <th scope="col">Área</th>
-            <th scope="col">Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for ticket in tickets %}
-          <tr>
-            <td>
-              <a href="{% url 'ticket_view' ticket.id %}" title="Ver detalles ticket" aria-label="Ver detalles ticket {{ ticket.id }}"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></a>
-            </td>
-            <td>{{ ticket.id }}</td>
-            <td>{{ ticket.issue }}</td>
-            <td>{{ ticket.opening_agent.user.first_name }} {{ ticket.opening_agent.user.last_name }}</td>
-            <td>{{ ticket.opening_date|date:"d/m/Y" }}</td>
-            <td>{{ ticket.type }}</td>
-            <td>{{ ticket.asigned_area }}</td>
-            <td>
-              {% include "tickets/_status_badge.html" %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      {% comment %}
-      4.3D: representacion movil independiente, ver nota equivalente en
-      list_tickets_head.html. Cliente nunca ve Resolver (igual que en la
-      tabla de arriba: esta vista no incluye ese enlace en ningun caso).
-      {% endcomment %}
-      <div class="ticket_cards">
+      <ul class="ct-list" aria-label="Listado de solicitudes">
         {% for ticket in tickets %}
-        <div class="ticket_card">
-          <div class="ticket_card_header">
-            <span class="ticket_card_id">#{{ ticket.id }}</span>
-            {% include "tickets/_status_badge.html" %}
-          </div>
-          <h3 class="ticket_card_title">{{ ticket.issue }}</h3>
-          <dl class="ticket_card_meta">
-            <div>
-              <dt>Tipo</dt>
-              <dd>{{ ticket.type }}</dd>
+          <li class="ct-ticket">
+            <span class="ct-id">#{{ ticket.id }}</span>
+            <div class="ct-ticket-content">
+              <a class="ct-subject" href="{% url 'ticket_view' ticket.id %}">{{ ticket.issue }}</a>
+              <p class="ct-meta">
+                <span>{{ ticket.type }}</span><span aria-hidden="true">·</span>
+                <time datetime="{{ ticket.opening_date|date:'Y-m-d' }}">{{ ticket.opening_date|date:"d/m/Y" }}</time>
+                <span aria-hidden="true">·</span><span>{{ ticket.asigned_area|default_if_none:"Sin asignar" }}</span>
+                {% if ticket.opening_agent %}<span aria-hidden="true">·</span><span>Agente: {{ ticket.opening_agent.user.get_full_name|default:ticket.opening_agent.user.username }}</span>{% endif %}
+              </p>
             </div>
-            <div>
-              <dt>Fecha apertura</dt>
-              <dd>{{ ticket.opening_date|date:"d/m/Y" }}</dd>
-            </div>
-          </dl>
-          <div class="ticket_card_actions">
-            <a href="{% url 'ticket_view' ticket.id %}" title="Ver detalles ticket"><i class="fa-solid fa-clipboard-list"></i> Detalles</a>
-          </div>
-        </div>
+            <div class="ct-status">{% include "tickets/_status_badge.html" %}</div>
+            <a class="ct-detail" href="{% url 'ticket_view' ticket.id %}" aria-label="Ver detalles del ticket {{ ticket.id }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+          </li>
         {% endfor %}
-      </div> <!-- ticket cards end -->
+      </ul>
     {% else %}
-    <div class="rol_box no_tickets">
-      <h3>¡UPS!</h3>
-      {% if active_filters %}
-      <h3>No se encontraron tickets con estos filtros</h3>
-      {% else %}
-      <h3>No hay tickets asociados a su cuenta</h3>
-      {% endif %}
-      <i class="fa-solid fa-face-dizzy"></i>
-      <br>
-      {% if perms.Helpdesk.add_ticket %}
-      <a class="create_button" href="{% url 'create_ticket' %}"><i class="fa-solid fa-plus"></i> Crear ticket</a>
-      {% endif %}
-    </div> <!-- no tickets container end-->
+      <div class="ct-empty">
+        <span class="ct-empty-icon"><i class="fa-solid fa-inbox" aria-hidden="true"></i></span>
+        {% if active_filters %}
+          <h3>No encontramos tickets con estos filtros</h3>
+          <p>Prueba con otros criterios o limpia los filtros.</p>
+          <a class="ct-secondary" href="{% url 'customer_tickets' %}">Limpiar filtros</a>
+        {% else %}
+          <h3>Aún no tienes tickets</h3>
+          <p>Cuando crees una solicitud, podrás seguir su estado desde aquí.</p>
+          {% if perms.Helpdesk.add_ticket %}<a class="ct-secondary" href="{% url 'create_ticket' %}">Crear primer ticket</a>{% endif %}
+        {% endif %}
+      </div>
     {% endif %}
-    {% endwith %}
-    {% endwith %}
-  </div><!-- content box end -->
-</div> <!-- container end -->
+  </section>
+  {% endwith %}
+  {% endwith %}
+</section>
 <script src="{% static 'js/filters_toggle.js' %}" defer></script>
 {% endblock %}

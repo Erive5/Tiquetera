@@ -1,0 +1,34 @@
+/* New ticket form. Scoped to the create screen; uses modernization.css tokens. */
+.tc-page { width: 100%; max-width: 960px; margin: 0 auto; padding: 32px; min-width: 0; }
+.tc-page .tc-back { display: inline-flex; align-items: center; gap: 8px; color: var(--ui-muted); font-size: 13px; margin-bottom: 24px; }
+.tc-page .tc-back:hover { color: var(--ui-hover); text-decoration: underline; }
+.tc-page .tc-header { margin-bottom: 24px; }
+.tc-page .tc-header h1 { font-size: clamp(25px, 3vw, 30px); font-weight: 600; line-height: 1.25; letter-spacing: -.7px; margin: 0; }
+.tc-page .tc-header p { color: var(--ui-muted); font-size: 15px; margin: 8px 0 0; }
+.tc-page .tc-form { background: var(--ui-white, #fff); border: 1px solid var(--ui-border); border-radius: 12px; padding: 24px; min-width: 0; }
+.tc-page .tc-section + .tc-section { border-top: 1px solid var(--ui-border); padding-top: 20px; margin-top: 22px; }
+.tc-page .tc-section h2 { font-size: 16px; font-weight: 600; margin: 0 0 18px; line-height: 1.4; }
+.tc-page .tc-field { display: grid; gap: 6px; min-width: 0; }
+.tc-page .tc-section > .tc-field + .tc-field { margin-top: 16px; }
+.tc-page .tc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.tc-page .tc-full { grid-column: 1 / -1; }
+.tc-page .tc-field label { display: block; width: auto; margin: 0; color: var(--ui-ink); font-size: 13px; font-weight: 500; text-align: left; }
+.tc-page .tc-field input, .tc-page .tc-field select, .tc-page .tc-field textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; margin: 0; text-align: left; font: inherit; border: 1px solid #cfd6e1; background: var(--ui-white, #fff); color: var(--ui-ink); border-radius: 7px; padding: 9px 12px; }
+.tc-page .tc-field textarea { min-height: 112px; height: 132px; resize: vertical; }
+.tc-page .tc-field input[aria-invalid="true"], .tc-page .tc-field select[aria-invalid="true"], .tc-page .tc-field textarea[aria-invalid="true"], .tc-page .tc-field:has(.errorlist) :is(input, select, textarea) { border-color: #b42318; }
+.tc-page .errorlist { list-style: none; padding: 0; margin: 0; color: #b42318; overflow-wrap: anywhere; }
+.tc-page .errorlist li { color: #b42318; font-size: 13px; margin: 2px 0; }
+.tc-page .tc-errors { padding: 12px 14px; margin-bottom: 20px; border: 1px solid #f3c7c3; background: #fff4f2; border-radius: 8px; }
+.tc-page .tc-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ui-border); }
+.tc-page .tc-cancel, body .tc-page button.tc-submit:not(.nav_toggle_btn) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 40px; padding: 9px 15px; margin: 0; border-radius: 7px; font: 500 14px/1.4 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.tc-page .tc-cancel { background: #fff; border: 1px solid var(--ui-border); color: var(--ui-ink); }
+.tc-page .tc-cancel:hover { background: var(--ui-selected); color: var(--ui-hover); }
+body .tc-page button.tc-submit:not(.nav_toggle_btn) { background: var(--ui-accent); color: #fff; border: 1px solid var(--ui-accent); }
+body .tc-page button.tc-submit:not(.nav_toggle_btn):hover { background: var(--ui-hover); border-color: var(--ui-hover); color: #fff; }
+@media (max-width: 640px) {
+  .tc-page { padding: 20px 16px; }
+  .tc-page .tc-form { padding: 18px; }
+  .tc-page .tc-grid { grid-template-columns: minmax(0, 1fr); }
+  .tc-page .tc-actions { justify-content: stretch; }
+  .tc-page .tc-cancel, body .tc-page button.tc-submit:not(.nav_toggle_btn) { flex: 1 1 120px; }
+}

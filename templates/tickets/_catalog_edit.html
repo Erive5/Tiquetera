@@ -1,0 +1,21 @@
+<div class="cat-page">
+  <header class="cat-heading">
+    <p class="cat-eyebrow">Espacio de trabajo / Configuración / {{ catalog_title }}</p>
+    <h1>Editar {{ singular }}</h1>
+    <p>Actualiza los datos de este registro.</p>
+  </header>
+  {% include 'tickets/_catalog_tabs.html' %}
+  <a class="cat-back" href="{% url list_route %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a {{ catalog_title|lower }}</a>
+  {% if error %}<div class="cat-alert" role="alert">{{ error }}</div>{% endif %}
+  <section class="cat-card cat-edit-card" aria-labelledby="edit-title">
+    <div class="cat-card-header"><div><h2 id="edit-title">Información del registro</h2><p>ID #{{ item.id }}</p></div></div>
+    <form method="post" class="cat-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="cat-form-actions">
+        <a class="cat-button cat-secondary" href="{% url list_route %}">Cancelar</a>
+        <button type="submit" class="cat-button cat-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> Guardar cambios</button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,6 @@
+<nav class="cat-tabs" aria-label="Catálogos de configuración">
+  {% if perms.Helpdesk.view_priority %}<a href="{% url 'priorities' %}" {% if catalog == 'priorities' %}aria-current="page"{% endif %}><i class="fa-solid fa-flag" aria-hidden="true"></i> Prioridades</a>{% endif %}
+  {% if perms.Helpdesk.view_type %}<a href="{% url 'types' %}" {% if catalog == 'types' %}aria-current="page"{% endif %}><i class="fa-solid fa-tags" aria-hidden="true"></i> Tipos de ticket</a>{% endif %}
+  {% if perms.Helpdesk.view_status %}<a href="{% url 'statuses' %}" {% if catalog == 'statuses' %}aria-current="page"{% endif %}><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Estados</a>{% endif %}
+  {% if perms.Helpdesk.view_area %}<a href="{% url 'areas' %}" {% if catalog == 'areas' %}aria-current="page"{% endif %}><i class="fa-solid fa-building" aria-hidden="true"></i> Áreas</a>{% endif %}
+</nav>

@@ -10,7 +10,6 @@
   (category = NULL). Ningún ticket se modifica.
 - Reversa: deja clave y categoría en NULL. No borra filas.
 
-Ver claude/e1-alcance-estados-con-categoria.md.
 """
 from django.db import migrations
 
