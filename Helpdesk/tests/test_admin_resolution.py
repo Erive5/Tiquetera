@@ -1,20 +1,4 @@
-"""B1 · Django Admin: protección contra sobrescrituras concurrentes del cierre.
 
-Ver claude/b1-plan-admin-concurrencia.md. Se distinguen DOS ventanas:
-- Resolución ANTES de la validación del formulario del admin: TicketAdminForm.clean()
-  detecta que el cierre cambió y rechaza la edición entera (HTTP 200 con error de
-  formulario, sin escrituras ni LogEntry).
-- Resolución DESPUÉS de la validación y ANTES de save_model(): la edición NO se
-  rechaza (otro campo editable puede guardarse), pero el cierre queda intacto
-  porque save_model() escribe solo los campos autorizados (update_fields).
-  En PostgreSQL esta ventana no la alcanza una resolución realmente concurrente:
-  el bloqueo tomado en clean() la hace esperar hasta el commit del admin. Se
-  reproduce de forma determinista (mismo hilo) para probar la segunda capa, que
-  es la que protege en motores sin bloqueo de fila (SQLite).
-
-Los tests de concurrencia real solo corren en PostgreSQL; en SQLite
-select_for_update() es un no-op y no hay la misma garantía de bloqueo.
-"""
 import re
 import threading
 import unittest
@@ -32,7 +16,7 @@ from django.utils import timezone
 from Helpdesk.admin import CAMPOS_DE_CIERRE, TicketAdmin, TicketAdminForm
 from Helpdesk.models import Ticket
 from Helpdesk.rbac import ROLE_AGENTE, ROLE_JEFE_DE_MESA
-from Helpdesk.tests_r1b import _Base
+from Helpdesk.tests.test_resolution import _Base
 from Helpdesk.ticket_actions import resolver_ticket
 
 COLUMNAS_DE_CIERRE = ("status_id", "solution", "closure_agent_id", "closing_date")
